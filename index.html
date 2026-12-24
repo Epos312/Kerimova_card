@@ -385,43 +385,48 @@
       <h2 data-i18n="applyTitle">Заявка на консультацию</h2>
       <div class="quiz-box">
         <form id="leadForm">
-          <div class="quiz-grid">
-            <div class="field">
-              <label for="name" data-i18n="lblName">Имя</label>
-              <input id="name" name="name" type="text" required placeholder="Айбек" />
+            <div class="quiz-grid">
+              <div class="field">
+                <label for="name" data-i18n="lblName">Имя</label>
+                <input id="name" name="name" type="text" required placeholder="Айбек" />
+              </div>
+              <div class="field">
+                <label for="topic" data-i18n="lblTopic">Направление</label>
+                <select id="topic" name="topic">
+                  <option value="Договоры и сделки">Договоры и сделки</option>
+                  <option value="Наследство / семейный спор">Наследство / семейный спор</option>
+                  <option value="Возмещение ущерба">Возмещение ущерба</option>
+                  <option value="Споры с контрагентами">Споры с контрагентами</option>
+                  <option value="Защита в суде">Защита в суде</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stage" data-i18n="lblStage">На какой стадии</label>
+                <select id="stage" name="stage">
+                  <option value="Нужна консультация">Нужна консультация</option>
+                  <option value="Досудебная (оценка/претензия)">Досудебная (оценка/претензия)</option>
+                  <option value="Суд">Суд</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="docs">Какие документы имеются</label>
+                <select id="docs" name="docs">
+                  <option value="Да, договор и переписка есть">Да, договор и переписка есть</option>
+                  <option value="Частично">Частично</option>
+                  <option value="Нет / пока не собраны">Нет / пока не собраны</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="notes" data-i18n="lblNotes">Кратко опишите ситуацию</label>
+                <textarea id="notes" name="notes" placeholder="Суть вопроса, сроки, важные детали..."></textarea>
+              </div>
             </div>
-            <div class="field">
-              <label for="contact" data-i18n="lblContact">Телефон или @username</label>
-              <input id="contact" name="contact" type="text" required placeholder="+996 ... / @username" />
+            <div class="cta-row" style="margin-top: 16px;">
+              <button type="submit" class="btn btn-primary" data-i18n="btnSend">Отправить заявку</button>
             </div>
-            <div class="field">
-              <label for="topic" data-i18n="lblTopic">Направление</label>
-              <select id="topic" name="topic">
-                <option value="Договоры и документы">Договоры и документы</option>
-                <option value="Гражданский спор / суд">Гражданский спор / суд</option>
-                <option value="Сделки с имуществом">Сделки с имуществом</option>
-                <option value="Наследство / семья">Наследство / семья</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="stage" data-i18n="lblStage">Стадия вопроса</label>
-              <select id="stage" name="stage">
-                <option value="Нужна консультация">Нужна консультация</option>
-                <option value="Есть претензия / спор">Есть претензия / спор</option>
-                <option value="Дело уже в суде">Дело уже в суде</option>
-              </select>
-            </div>
-            <div class="field full">
-              <label for="notes" data-i18n="lblNotes">Кратко опишите ситуацию</label>
-              <textarea id="notes" name="notes" placeholder="Суть вопроса, сроки, документы..."></textarea>
-            </div>
-          </div>
-          <div class="cta-row" style="margin-top: 16px;">
-            <button type="submit" class="btn btn-primary" data-i18n="btnSend">Отправить заявку</button>
-          </div>
-          <div class="preview" id="preview"></div>
-          <div class="status" id="status"></div>
-        </form>
+            <div class="preview" id="preview"></div>
+            <div class="status" id="status"></div>
+          </form>
       </div>
     </section>
 
@@ -522,7 +527,7 @@
       const data = new FormData(form);
       return [
         `Имя: ${data.get("name") || "—"}`,
-        `Контакт: ${data.get("contact") || "—"}`,
+        `Документы: ${data.get("docs") || "-"}`,
         `Направление: ${data.get("topic") || "—"}`,
         `Стадия: ${data.get("stage") || "—"}`,
         `Описание: ${data.get("notes") || "—"}`
@@ -543,16 +548,14 @@
         return;
       }
       const data = new FormData(form);
-      const payload = {
+     const payload = {
         lang: document.documentElement.lang || "ru",
         name: data.get("name") || "не указано",
-        contact: data.get("contact") || "не указано",
         topic: data.get("topic") || "-",
         stage: data.get("stage") || "-",
-        docs: "-",
-        note: `${data.get("notes") || ""}\nКонтакт: ${data.get("contact") || "-"}`.trim()
+        docs: data.get("docs") || "-",
+        note: (data.get("notes") || "").trim()
       };
-
       statusEl.textContent = "Отправка...";
       try {
         await fetch(WEBHOOK_URL, {
